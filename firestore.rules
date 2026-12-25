@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // No public access and no client-side role escalation. Each signed-in user
+    // can access only the task documents under their own immutable Auth UID.
+    match /users/{userId}/tasks/{taskId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function validTask() {
+        return request.resource.data.keys().hasAll(['title', 'category', 'completed', 'day', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['title', 'category', 'completed', 'day', 'createdAt'])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.title.size() <= 100
+          && request.resource.data.category in ['Personal', 'Study', 'Coding', 'Health', 'Work']
+          && request.resource.data.completed is bool
+          && request.resource.data.day is string
+          && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.createdAt == request.time;
+      }
+      allow get, list: if isOwner();
+      allow create: if isOwner() && validTask();
+      // A user may change only completion state; task ownership/content/date
+      // and creation timestamp cannot be rewritten by an update request.
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed'])
+        && request.resource.data.completed is bool;
+      allow delete: if isOwner();
+    }
+
+    // Phase 2A: Subject & Attendance Management under each user's own Auth UID.
+    match /users/{userId}/subjects/{subjectId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function validSubjectFields(data) {
+        return data.keys().hasAll(['name', 'code', 'faculty', 'semester', 'attended', 'total', 'targetPercent', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['name', 'code', 'faculty', 'semester', 'attended', 'total', 'targetPercent', 'createdAt', 'updatedAt'])
+          && data.name is string
+          && data.name.size() > 0
+          && data.name.size() <= 80
+          && data.code is string
+          && data.code.size() > 0
+          && data.code.size() <= 20
+          && data.faculty is string
+          && data.faculty.size() > 0
+          && data.faculty.size() <= 80
+          && data.semester is string
+          && data.semester.size() > 0
+          && data.semester.size() <= 30
+          && data.attended is int
+          && data.attended >= 0
+          && data.attended <= 10000
+          && data.total is int
+          && data.total >= data.attended
+          && data.total <= 10000
+          && data.targetPercent is int
+          && data.targetPercent >= 1
+          && data.targetPercent <= 100;
+      }
+      allow get, list: if isOwner();
+      allow create: if isOwner()
+        && validSubjectFields(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        && validSubjectFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    // Phase 2B: Assignments Management under each user's own Auth UID.
+    match /users/{userId}/assignments/{assignmentId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function validAssignmentFields(data) {
+        return data.keys().hasAll(['title', 'description', 'subjectId', 'subjectLabel', 'dueDate', 'dueTime', 'priority', 'status', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['title', 'description', 'subjectId', 'subjectLabel', 'dueDate', 'dueTime', 'priority', 'status', 'createdAt', 'updatedAt'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+          && data.description is string && data.description.size() <= 500
+          && data.subjectId is string && data.subjectId.size() <= 128
+          && data.subjectLabel is string && data.subjectLabel.size() <= 100
+          && data.dueDate is string && data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.dueTime is string && (data.dueTime == '' || data.dueTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+          && data.priority in ['Low', 'Medium', 'High']
+          && data.status in ['Pending', 'In Progress', 'Completed'];
+      }
+      allow get, list: if isOwner();
+      allow create: if isOwner()
+        && validAssignmentFields(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        && validAssignmentFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    // Phase 2B: Weekly Timetable under each user's own Auth UID.
+    match /users/{userId}/timetable/{slotId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function validTimetableFields(data) {
+        return data.keys().hasAll(['dayOfWeek', 'subjectId', 'subjectLabel', 'startTime', 'endTime', 'location', 'faculty', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['dayOfWeek', 'subjectId', 'subjectLabel', 'startTime', 'endTime', 'location', 'faculty', 'createdAt', 'updatedAt'])
+          && data.dayOfWeek in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+          && data.subjectId is string && data.subjectId.size() <= 128
+          && data.subjectLabel is string && data.subjectLabel.size() > 0 && data.subjectLabel.size() <= 100
+          && data.startTime is string && data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && data.endTime is string && data.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+          && data.endTime > data.startTime
+          && data.location is string && data.location.size() <= 80
+          && data.faculty is string && data.faculty.size() <= 80;
+      }
+      allow get, list: if isOwner();
+      allow create: if isOwner()
+        && validTimetableFields(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        && validTimetableFields(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    // Everything else is denied by default.
+  }
+}

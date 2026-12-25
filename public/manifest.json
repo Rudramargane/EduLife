@@ -1,0 +1,17 @@
+{
+  "name": "EduLife — Student Life OS",
+  "short_name": "EduLife",
+  "description": "Manage your daily tasks, study time, and student life in one place.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

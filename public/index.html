@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080B14">
+  <meta name="description" content="EduLife — Your entire student life in one intelligent spatial workspace.">
+  <title>EduLife — Student OS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark">
+  <!-- Welcome / Sign-In (Stitch split-screen layout) -->
+  <div id="authView" class="auth-shell">
+    <div class="auth-hero">
+      <div class="auth-hero-top">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span class="brand-copy">
+            <strong>EduLife</strong>
+            <small>Student OS</small>
+          </span>
+        </a>
+        <span class="badge accent-badge">Spatial UI</span>
+      </div>
+      <div class="auth-hero-body">
+        <h1>Your Entire Student Life.<br>One Intelligent Space.</h1>
+        <p class="muted">Academics, attendance, timetables, assignments, focus sessions, and tasks unified in one calm workspace.</p>
+        <div class="auth-feature-grid">
+          <div class="auth-feature">
+            <span class="feat-icon violet">☑</span>
+            <strong>Attendance</strong>
+            <small class="muted">Smart thresholds</small>
+          </div>
+          <div class="auth-feature">
+            <span class="feat-icon cyan">◔</span>
+            <strong>Focus Mode</strong>
+            <small class="muted">Pomodoro tracking</small>
+          </div>
+          <div class="auth-feature">
+            <span class="feat-icon emerald">▤</span>
+            <strong>Timetable</strong>
+            <small class="muted">Live class status</small>
+          </div>
+        </div>
+      </div>
+      <div class="auth-hero-foot tiny muted">
+        <span>Synced with Firebase</span>
+        <span class="mono">EduLife OS</span>
+      </div>
+    </div>
+
+    <div class="auth-pane">
+      <div class="auth-pane-top">
+        <button id="authThemeBtn" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
+      </div>
+      <section id="authPanel" class="auth-card glass-panel">
+        <div class="eyebrow">WELCOME BACK</div>
+        <h2>Sign in to EduLife</h2>
+        <p class="muted small-copy">Use your existing Daymark / EduLife account to sync across desktop and mobile.</p>
+        <form id="authForm">
+          <label>
+            Email address
+            <input id="email" type="email" placeholder="student@university.edu" required autocomplete="email">
+          </label>
+          <label>
+            Password
+            <input id="password" type="password" placeholder="At least 10 characters" required minlength="10" autocomplete="current-password">
+          </label>
+          <div class="auth-buttons">
+            <button class="primary full-btn" type="submit" id="loginBtn">Sign in to EduLife</button>
+            <button class="secondary full-btn" type="button" id="signupBtn">Create account</button>
+          </div>
+        </form>
+        <p id="authMessage" class="message" role="status"></p>
+        <p class="tiny muted">Your existing tasks, subjects, and attendance are preserved automatically.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Authenticated EduLife Student OS Shell -->
+  <div id="appPanel" class="app-layout" data-view="dashboard" hidden>
+    <!-- Desktop Collapsible Glass Sidebar -->
+    <aside class="sidebar glass-panel" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a class="brand" href="#" data-nav="dashboard">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span class="brand-copy">
+            <strong>EduLife</strong>
+            <small>Student OS</small>
+          </span>
+        </a>
+        <button id="sidebarCollapseBtn" class="icon-btn small-icon" type="button" aria-label="Collapse sidebar" title="Toggle sidebar">◧</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="EduLife modules">
+        <button class="nav-item active" type="button" data-nav="dashboard" title="Overview">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span class="nav-text">Overview</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="subjects" title="Academics">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span class="nav-text">Academics</span>
+          <span class="nav-count" id="sidebarSubjectBadge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="attendance" title="Attendance">
+          <span class="nav-icon" aria-hidden="true">☑</span>
+          <span class="nav-text">Attendance</span>
+          <span class="nav-count" id="sidebarAttendanceBadge">—</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="tasks" title="Tasks">
+          <span class="nav-icon" aria-hidden="true">✓</span>
+          <span class="nav-text">Tasks</span>
+          <span class="nav-count" id="sidebarTaskBadge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="timetable" title="Timetable">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-text">Timetable</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="notes" title="Notes">
+          <span class="nav-icon" aria-hidden="true">✎</span>
+          <span class="nav-text">Notes</span>
+          <span class="nav-tag">Soon</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="assignments" title="Assignments">
+          <span class="nav-icon" aria-hidden="true">◷</span>
+          <span class="nav-text">Assignments</span>
+          <span class="nav-count warn-count" id="sidebarAssignmentsBadge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="study" title="Focus">
+          <span class="nav-icon" aria-hidden="true">◔</span>
+          <span class="nav-text">Focus</span>
+          <span class="nav-tag">Beta</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="exams" title="Exams">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-text">Exams</span>
+          <span class="nav-tag">Soon</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="settings" title="Settings">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span class="nav-text">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="account-box">
+          <div class="avatar" id="userAvatar" aria-hidden="true">S</div>
+          <div class="account-meta">
+            <span id="userLabel" class="account-email"></span>
+            <span id="syncStatus" class="sync-status">Not signed in</span>
+          </div>
+        </div>
+        <button id="logoutBtn" class="ghost-btn full-btn small" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Mobile Compact Topbar -->
+      <header class="mobile-topbar glass-panel">
+        <div class="mobile-brand-wrap">
+          <div class="avatar small-avatar" id="mobileAvatar" aria-hidden="true">S</div>
+          <div>
+            <span class="eyebrow cyan-text" id="mobileMetaLabel">TODAY</span>
+            <strong id="mobilePageTitle">EduLife</strong>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="mobileSyncStatus" class="sync-pill">Synced</span>
+          <button id="mobileThemeBtn" class="icon-btn small-icon" type="button" aria-label="Toggle theme">◐</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Stitch Unified Top Header Pill Bar -->
+        <header class="top-header glass-panel" id="heroSection">
+          <div class="header-copy">
+            <div class="hero-meta">
+              <span class="eyebrow cyan-text" id="todayLabel">TODAY</span>
+              <span class="date-pill mono" id="datePill"></span>
+            </div>
+            <h1 id="greeting">Good evening.</h1>
+          </div>
+          <div class="header-tools">
+            <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
+            <button id="qaStartFocus" class="primary action-btn" type="button">▶ Start focus</button>
+          </div>
+        </header>
+
+        <!-- Dashboard (Overview) & Tasks Content -->
+        <section id="dashboardWidgets" class="dashboard-view">
+          <!-- Stitch 4-Card KPI Strip -->
+          <div class="kpi-grid" id="summaryRow">
+            <article class="card glass-panel kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Daily progress</span>
+                <span class="badge accent-badge" id="remainingBadge">0 left</span>
+              </div>
+              <div class="kpi-ring-row">
+                <div>
+                  <strong class="kpi-value mono" id="progressPercent">0%</strong>
+                  <span class="tiny muted block" id="progressText">0 of 0 completed</span>
+                </div>
+                <div class="progress-ring" id="progressRing" role="img" aria-label="Daily completion percentage">
+                  <span class="mono" id="progressRingLabel">0%</span>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+            </article>
+
+            <article class="card glass-panel kpi-card" id="studySummaryCard">
+              <div class="kpi-head">
+                <span class="kpi-label">Focus session</span>
+                <span class="badge cyan-badge" id="focusStatusBadge">Ready</span>
+              </div>
+              <div class="focus-compact">
+                <strong class="kpi-value mono" id="focusTimerDisplay">25:00</strong>
+                <span class="tiny muted">Logged today: <strong class="mono" id="studyMinutesToday">0m</strong></span>
+              </div>
+              <div class="focus-controls">
+                <button id="focusToggleBtn" class="primary small" type="button">Start</button>
+                <button id="focusResetBtn" class="ghost-btn small" type="button">Reset</button>
+              </div>
+            </article>
+
+            <article class="card glass-panel kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Attendance</span>
+                <span class="badge green-badge" id="dashAttendanceBadge">Overview</span>
+              </div>
+              <strong class="kpi-value mono" id="dashAttendanceAvg">—</strong>
+              <span class="tiny muted" id="dashAttendanceSub"><strong id="dashSubjectsCount">0</strong> Subjects tracked</span>
+              <button class="link-btn" type="button" data-nav="attendance">Open attendance →</button>
+            </article>
+
+            <article class="card glass-panel kpi-card quick-kpi">
+              <span class="kpi-label">Quick actions</span>
+              <div class="quick-grid">
+                <button id="qaAddTask" class="quick-tile" type="button">
+                  <span class="qt-icon violet">＋</span>
+                  <span>Add task</span>
+                </button>
+                <button id="qaAddAssignment" class="quick-tile" type="button">
+                  <span class="qt-icon amber">◷</span>
+                  <span>Assignment</span>
+                </button>
+                <button id="qaTimetable" class="quick-tile" type="button">
+                  <span class="qt-icon cyan">▤</span>
+                  <span>Timetable</span>
+                </button>
+                <button id="qaSubjects" class="quick-tile" type="button">
+                  <span class="qt-icon emerald">◈</span>
+                  <span>Subjects</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Stitch Middle Bento: Today's Schedule + Today's Checklist -->
+          <div class="bento-grid" id="mainGrid">
+            <article class="card glass-panel schedule-card" id="dashScheduleCard">
+              <div class="card-head">
+                <div>
+                  <h2>Today's schedule</h2>
+                  <p class="tiny muted" id="dashScheduleSubtitle">Upcoming classes &amp; labs</p>
+                </div>
+                <button class="link-btn" type="button" data-nav="timetable">Full timetable</button>
+              </div>
+              <div id="dashScheduleList" class="schedule-list"></div>
+              <div id="dashScheduleEmpty" class="mini-empty">
+                <span class="muted tiny">No classes scheduled for today.</span>
+                <button class="secondary small" type="button" data-nav="timetable">＋ Add class</button>
+              </div>
+            </article>
+
+            <article class="card glass-panel task-card" id="taskCard">
+              <div class="card-head">
+                <div>
+                  <h2>Today's checklist</h2>
+                  <p class="tiny muted">Updates your daily progress ring</p>
+                </div>
+                <span class="badge neutral-badge mono" id="taskCountPill">0 tasks</span>
+              </div>
+
+              <form id="taskForm" class="add-task">
+                <input id="taskInput" maxlength="100" placeholder="Add a task for today..." required>
+                <select id="categoryInput" aria-label="Task category">
+                  <option>Study</option>
+                  <option>Coding</option>
+                  <option>Personal</option>
+                  <option>Health</option>
+                  <option>Work</option>
+                </select>
+                <button class="primary add-btn" type="submit">＋ Add</button>
+              </form>
+
+              <div class="filters-row">
+                <div class="filters" role="group" aria-label="Task filters">
+                  <button class="filter active" type="button" data-filter="all">All</button>
+                  <button class="filter" type="button" data-filter="active">To do</button>
+                  <button class="filter" type="button" data-filter="done">Completed</button>
+                </div>
+                <button id="qaFilterStudy" class="ghost-btn small" type="button">Study only</button>
+              </div>
+
+              <ul id="taskList" class="task-list"></ul>
+              <div id="emptyState" class="empty-state">
+                <span>✦</span>
+                <strong>Your day is clear.</strong>
+                <p>Add your first task above to plan today.</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Stitch Bottom Bento: Pending Assignments + Academic Summary -->
+          <div class="bento-grid" id="bottomBentoRow">
+            <article class="card glass-panel assignments-card" id="assignmentsCard">
+              <div class="card-head">
+                <div>
+                  <h2>Pending assignments</h2>
+                  <p class="tiny muted" id="dashAssignmentsSub">Upcoming submissions</p>
+                </div>
+                <button class="link-btn" type="button" data-nav="assignments">View all</button>
+              </div>
+              <ul id="dashAssignmentsList" class="dash-assign-list"></ul>
+              <div id="dashAssignmentsEmpty" class="mini-empty">
+                <span class="muted tiny">No pending assignments yet.</span>
+                <button id="dashAddAssignBtn" class="secondary small" type="button">＋ Add assignment</button>
+              </div>
+            </article>
+
+            <article class="card glass-panel summary-extra-card">
+              <div class="card-head">
+                <div>
+                  <h2>Study breakdown</h2>
+                  <p class="tiny muted">Today's tasks by category</p>
+                </div>
+                <span class="badge cyan-badge mono" id="studyTasksDone">0/0</span>
+              </div>
+              <div id="categoryBreakdown" class="category-chips" aria-label="Task counts by category"></div>
+              <div class="extra-actions">
+                <button class="secondary small" type="button" data-nav="subjects">Manage subjects</button>
+                <button class="ghost-btn small" type="button" data-nav="attendance">Log attendance</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Phase 2B: Assignments View (Stitch 2-Column Desktop / Stacked Mobile) -->
+        <section id="assignmentsView" class="module-section" hidden>
+          <div class="card glass-panel section-header-card">
+            <div>
+              <span class="eyebrow cyan-text" id="assignMetaLine">0 pending · 0 completed</span>
+              <h2>Assignments</h2>
+              <p class="muted tiny">Track coursework deadlines, link subjects, set priority, and catch overdue items early.</p>
+            </div>
+            <div class="header-controls">
+              <select id="assignmentSubjectFilter" aria-label="Filter assignments by subject">
+                <option value="all">All subjects</option>
+              </select>
+              <button id="openAddAssignmentBtn" class="primary small" type="button">＋ New Assignment</button>
+            </div>
+          </div>
+
+          <div id="assignmentsPermissionBanner" class="permission-banner" role="alert" hidden>
+            <strong>Cloud sync pending:</strong> Saving or loading assignments requires deploying the updated <code>firestore.rules</code> file. Your existing tasks and subjects remain unaffected.
+          </div>
+
+          <div class="pill-tabs" role="group" aria-label="Assignment filters">
+            <button class="pill-tab active" type="button" data-assign-filter="all">All <span class="mono" id="assignCountAll">0</span></button>
+            <button class="pill-tab" type="button" data-assign-filter="today">Today <span class="mono" id="assignCountToday">0</span></button>
+            <button class="pill-tab" type="button" data-assign-filter="week">This Week <span class="mono" id="assignCountWeek">0</span></button>
+            <button class="pill-tab" type="button" data-assign-filter="overdue">Overdue <span class="mono" id="assignCountOverdue">0</span></button>
+            <button class="pill-tab" type="button" data-assign-filter="completed">Completed <span class="mono" id="assignCountCompleted">0</span></button>
+          </div>
+
+          <div class="assignments-layout">
+            <div class="assignments-lists">
+              <article class="card glass-panel">
+                <div class="card-head">
+                  <h3>Pending submissions</h3>
+                  <span class="badge amber-badge mono" id="pendingGroupCount">0 active</span>
+                </div>
+                <ul id="assignmentsPendingList" class="assign-card-list"></ul>
+              </article>
+
+              <article class="card glass-panel">
+                <div class="card-head">
+                  <h3>Completed</h3>
+                  <span class="badge green-badge mono" id="completedGroupCount">0 done</span>
+                </div>
+                <ul id="assignmentsCompletedList" class="assign-card-list"></ul>
+              </article>
+
+              <div id="assignmentsEmptyState" class="card glass-panel empty-state" hidden>
+                <span>◷</span>
+                <strong>No assignments match this view.</strong>
+                <p>Add an assignment on the right (or click New Assignment) to track deadlines.</p>
+              </div>
+            </div>
+
+            <!-- Right Sticky Detail / Editor Panel (Stitch Assignments) -->
+            <aside class="card glass-panel assignment-editor" id="assignmentDetailPanel">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow" id="assignFormEyebrow">NEW ASSIGNMENT</span>
+                  <h3 id="assignFormTitle">Create assignment</h3>
+                </div>
+                <button id="cancelAssignFormBtn" class="ghost-btn small" type="button">Clear</button>
+              </div>
+              <form id="assignmentForm" class="stacked-form">
+                <label>
+                  Assignment title
+                  <input id="assignTitleInput" type="text" maxlength="100" placeholder="e.g. Graph Traversal Lab Report" required>
+                </label>
+                <label>
+                  Description
+                  <textarea id="assignDescInput" rows="3" maxlength="500" placeholder="Instructions, deliverables, or submission link note..."></textarea>
+                </label>
+                <label>
+                  Linked subject
+                  <select id="assignSubjectInput" aria-label="Link subject">
+                    <option value="">No subject (General)</option>
+                  </select>
+                </label>
+                <div class="two-col-fields">
+                  <label>
+                    Due date
+                    <input id="assignDueDateInput" type="date" required>
+                  </label>
+                  <label>
+                    Due time (optional)
+                    <input id="assignDueTimeInput" type="time">
+                  </label>
+                </div>
+                <div class="two-col-fields">
+                  <label>
+                    Priority
+                    <select id="assignPriorityInput">
+                      <option value="Low">Low</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="High">High</option>
+                    </select>
+                  </label>
+                  <label>
+                    Status
+                    <select id="assignStatusInput">
+                      <option value="Pending" selected>Pending</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Completed">Completed</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="editor-actions">
+                  <button id="saveAssignBtn" class="primary full-btn" type="submit">Save Assignment</button>
+                  <button id="deleteAssignFromEditorBtn" class="ghost-btn danger-ghost small" type="button" hidden>Delete</button>
+                </div>
+              </form>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Phase 2B: Weekly Timetable View (Stitch Layout) -->
+        <section id="timetableView" class="module-section" hidden>
+          <div class="card glass-panel section-header-card">
+            <div>
+              <span class="eyebrow cyan-text" id="ttWeekMeta">MONDAY – SUNDAY</span>
+              <h2>Weekly Timetable</h2>
+              <p class="muted tiny">Manage your weekly classes, labs, locations, and live next-class indicators.</p>
+            </div>
+            <div class="header-controls">
+              <div class="segmented" role="group" aria-label="Timetable view mode">
+                <button id="ttModeWeekBtn" class="seg-btn active" type="button">Full week</button>
+                <button id="ttModeDayBtn" class="seg-btn" type="button">Day view</button>
+              </div>
+              <button id="openAddClassBtn" class="primary small" type="button">＋ Add Class</button>
+            </div>
+          </div>
+
+          <div id="timetablePermissionBanner" class="permission-banner" role="alert" hidden>
+            <strong>Cloud sync pending:</strong> Saving or loading your timetable requires deploying the updated <code>firestore.rules</code> file. Your existing tasks and subjects remain unaffected.
+          </div>
+
+          <!-- Stitch Glowing Up Next Banner -->
+          <div id="timetableUpNextBanner" class="upnext-banner glass-panel">
+            <div class="upnext-left">
+              <span class="upnext-icon" aria-hidden="true">◷</span>
+              <div>
+                <strong id="ttBannerTitle">No more classes today</strong>
+                <span class="tiny muted block" id="ttBannerMeta">Add classes to see your live schedule here.</span>
+              </div>
+            </div>
+            <span class="badge accent-badge mono" id="ttBannerBadge">Free</span>
+          </div>
+
+          <!-- Day Selector Tabs -->
+          <div id="timetableDayTabs" class="day-tabs" role="tablist" aria-label="Days of the week"></div>
+
+          <!-- Collapsible Add/Edit Class Form -->
+          <div id="timetableFormCard" class="card glass-panel" hidden>
+            <div class="card-head">
+              <div>
+                <span class="eyebrow" id="ttFormEyebrow">NEW CLASS</span>
+                <h3 id="ttFormTitle">Add a class</h3>
+              </div>
+              <button id="cancelTtFormBtn" class="ghost-btn small" type="button">Cancel</button>
+            </div>
+            <form id="timetableForm" class="subject-form-grid">
+              <label>
+                Day of week
+                <select id="ttDayInput" required>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+              </label>
+              <label>
+                Subject (linked)
+                <select id="ttSubjectInput">
+                  <option value="">Custom class / lab</option>
+                </select>
+              </label>
+              <label>
+                Class name
+                <input id="ttLabelInput" type="text" maxlength="100" placeholder="e.g. CS 301 • Algorithms" required>
+              </label>
+              <label>
+                Start time
+                <input id="ttStartInput" type="time" required>
+              </label>
+              <label>
+                End time
+                <input id="ttEndInput" type="time" required>
+              </label>
+              <label>
+                Classroom / location
+                <input id="ttLocationInput" type="text" maxlength="80" placeholder="e.g. Hall B-204">
+              </label>
+              <label>
+                Faculty name
+                <input id="ttFacultyInput" type="text" maxlength="80" placeholder="e.g. Dr. Patel">
+              </label>
+              <div class="form-actions-end">
+                <button id="saveTtBtn" class="primary" type="submit">Save Class</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="timetableGrid" class="timetable-grid"></div>
+          <div id="timetableEmptyState" class="card glass-panel empty-state" hidden>
+            <span>▤</span>
+            <strong>No classes scheduled yet.</strong>
+            <p>Click “＋ Add Class” above to build your weekly timetable.</p>
+          </div>
+        </section>
+
+        <!-- Phase 2A: Subject Management View (Academics) -->
+        <section id="subjectsView" class="module-section" hidden>
+          <div class="section-header-card card glass-panel">
+            <div>
+              <span class="eyebrow cyan-text">ACADEMIC MANAGEMENT</span>
+              <h2>Academics &amp; Subjects</h2>
+              <p class="muted tiny">Organize your subjects, faculty, and semester details. Each subject includes dedicated attendance tracking.</p>
+            </div>
+            <div class="header-controls">
+              <select id="subjectSemesterFilter" aria-label="Filter subjects by semester">
+                <option value="all">All semesters</option>
+              </select>
+              <button id="openAddSubjectBtn" class="primary small" type="button">＋ Add Subject</button>
+            </div>
+          </div>
+
+          <div id="subjectsPermissionBanner" class="permission-banner" role="alert" hidden>
+            <strong>Cloud sync pending:</strong> Saving or loading subjects requires deploying the updated <code>firestore.rules</code> file. Your existing Daymark tasks remain unaffected.
+          </div>
+
+          <div id="subjectFormCard" class="card glass-panel subject-form-card" hidden>
+            <div class="card-head">
+              <div>
+                <span class="eyebrow" id="subjectFormEyebrow">NEW SUBJECT</span>
+                <h3 id="subjectFormTitle">Add a subject</h3>
+              </div>
+              <button id="cancelSubjectFormBtn" class="ghost-btn small" type="button">Cancel</button>
+            </div>
+            <form id="subjectForm" class="subject-form-grid">
+              <label>
+                Subject name
+                <input id="subjectNameInput" type="text" maxlength="80" placeholder="e.g. Data Structures & Algorithms" required>
+              </label>
+              <label>
+                Subject code
+                <input id="subjectCodeInput" type="text" maxlength="20" placeholder="e.g. CS 201" required>
+              </label>
+              <label>
+                Faculty name
+                <input id="subjectFacultyInput" type="text" maxlength="80" placeholder="e.g. Dr. Ananya Rao" required>
+              </label>
+              <label>
+                Semester
+                <input id="subjectSemesterInput" type="text" maxlength="30" placeholder="e.g. Sem 3" required>
+              </label>
+              <label>
+                Target attendance (%)
+                <input id="subjectTargetInput" type="number" min="1" max="100" value="75" required>
+              </label>
+              <div class="form-actions-end">
+                <button id="saveSubjectBtn" class="primary" type="submit">Save Subject</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="subjectsGrid" class="cards-grid"></div>
+          <div id="subjectsEmptyState" class="card glass-panel empty-state">
+            <span>◈</span>
+            <strong>No subjects added yet.</strong>
+            <p>Add your subjects to organize faculty, semesters, and track attendance per subject.</p>
+            <button id="emptyAddSubjectBtn" class="primary small empty-cta" type="button">＋ Add your first subject</button>
+          </div>
+        </section>
+
+        <!-- Phase 2A: Attendance Management View -->
+        <section id="attendanceView" class="module-section" hidden>
+          <div class="section-header-card card glass-panel">
+            <div>
+              <span class="eyebrow cyan-text">ATTENDANCE TRACKER</span>
+              <h2>Attendance Management</h2>
+              <p class="muted tiny">Track lectures per subject, customize your target percentage, and see classes needed or safe skips.</p>
+            </div>
+            <div class="header-controls">
+              <select id="attendanceSemesterFilter" aria-label="Filter attendance by semester">
+                <option value="all">All semesters</option>
+              </select>
+              <button id="goSubjectsFromAttendBtn" class="secondary small" type="button">＋ Manage Subjects</button>
+            </div>
+          </div>
+
+          <div id="attendancePermissionBanner" class="permission-banner" role="alert" hidden>
+            <strong>Cloud sync pending:</strong> Saving or loading attendance requires deploying the updated <code>firestore.rules</code> file. Your existing Daymark tasks remain unaffected.
+          </div>
+
+          <div class="attendance-overview-grid" id="attendanceOverview">
+            <article class="card glass-panel overview-stat">
+              <span class="kpi-label">Overall attendance</span>
+              <strong class="big-stat mono" id="overallAttendancePercent">0%</strong>
+              <span class="tiny muted" id="overallAttendanceCounts">0 of 0 lectures attended</span>
+            </article>
+            <article class="card glass-panel overview-stat">
+              <span class="kpi-label">Subjects on target</span>
+              <strong class="big-stat mono" id="overallSubjectsOnTarget">0 / 0</strong>
+              <span class="tiny muted" id="overallAttendanceSummary">Started subjects meeting target</span>
+            </article>
+          </div>
+
+          <div id="attendanceGrid" class="cards-grid"></div>
+          <div id="attendanceEmptyState" class="card glass-panel empty-state">
+            <span>☑</span>
+            <strong>No subjects to track yet.</strong>
+            <p>Add subjects first to start logging lectures and monitoring your attendance target.</p>
+            <button id="emptyGoSubjectsBtn" class="primary small empty-cta" type="button">Go to Academics</button>
+          </div>
+        </section>
+
+        <!-- Planned Module Placeholder View -->
+        <section id="moduleView" class="card glass-panel module-placeholder" hidden>
+          <span class="eyebrow cyan-text" id="moduleEyebrow">PLANNED MODULE</span>
+          <h2 id="moduleTitle">Module Name</h2>
+          <p class="muted" id="moduleDesc">Description of what this EduLife module will bring in upcoming phases.</p>
+          <div class="module-highlights" id="moduleHighlights"></div>
+          <div class="module-actions">
+            <button id="backToDashboardBtn" class="primary" type="button">Back to Overview</button>
+            <button id="goToTasksBtn" class="secondary" type="button">Open Tasks</button>
+          </div>
+        </section>
+
+        <!-- Settings / Profile View -->
+        <section id="settingsView" class="card glass-panel settings-card" hidden>
+          <span class="eyebrow cyan-text">PROFILE &amp; PREFERENCES</span>
+          <h2>Settings</h2>
+          <div class="settings-list">
+            <div class="settings-row">
+              <div>
+                <strong>Appearance</strong>
+                <p class="tiny muted">Default is Stitch Spatial Dark Mode. Switch to Light Mode anytime.</p>
+              </div>
+              <button id="settingsThemeBtn" class="secondary small" type="button">Toggle Light / Dark</button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong>Connected Account</strong>
+                <p class="tiny muted mono" id="settingsEmail">Not signed in</p>
+              </div>
+              <span class="badge accent-badge">Firebase Auth</span>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong>Session</strong>
+                <p class="tiny muted">Sign out safely on shared or campus computers.</p>
+              </div>
+              <button id="settingsLogoutBtn" class="ghost-btn small" type="button">Sign out</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>EduLife Student OS • Spatial Design System</span>
+          <span class="tiny muted mono">Phase 2B</span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Stitch Mobile Bottom Navigation with Floating Center + Button -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-item active" type="button" data-nav="dashboard">
+        <span aria-hidden="true">▦</span>
+        <small>Home</small>
+      </button>
+      <button class="bottom-item" type="button" data-nav="subjects">
+        <span aria-hidden="true">◈</span>
+        <small>Academics</small>
+      </button>
+      <button class="bottom-fab" type="button" data-nav="tasks" aria-label="Tasks">
+        <span aria-hidden="true">＋</span>
+        <small>Tasks</small>
+      </button>
+      <button class="bottom-item" type="button" data-nav="study">
+        <span aria-hidden="true">◔</span>
+        <small>Focus</small>
+      </button>
+      <button class="bottom-item" type="button" id="mobileModulesBtn">
+        <span aria-hidden="true">☰</span>
+        <small>More</small>
+      </button>
+    </nav>
+
+    <!-- Mobile All-Modules Drawer -->
+    <div id="mobileDrawerBackdrop" class="drawer-backdrop" hidden></div>
+    <div id="mobileDrawer" class="mobile-drawer glass-panel" role="dialog" aria-modal="true" aria-label="All EduLife modules" hidden>
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <strong>EduLife Modules</strong>
+        <button id="closeDrawerBtn" class="icon-btn small-icon" type="button" aria-label="Close menu">×</button>
+      </div>
+      <div class="drawer-grid">
+        <button class="drawer-tile" type="button" data-nav="dashboard">▦<span>Overview</span></button>
+        <button class="drawer-tile" type="button" data-nav="subjects">◈<span>Academics</span></button>
+        <button class="drawer-tile" type="button" data-nav="attendance">☑<span>Attendance</span></button>
+        <button class="drawer-tile" type="button" data-nav="tasks">✓<span>Tasks</span></button>
+        <button class="drawer-tile" type="button" data-nav="timetable">▤<span>Timetable</span></button>
+        <button class="drawer-tile" type="button" data-nav="assignments">◷<span>Assignments</span></button>
+        <button class="drawer-tile" type="button" data-nav="study">◔<span>Focus</span></button>
+        <button class="drawer-tile" type="button" data-nav="notes">✎<span>Notes</span></button>
+        <button class="drawer-tile" type="button" data-nav="settings">⚙<span>Settings</span></button>
+      </div>
+    </div>
+
+    <!-- Reusable Delete Confirmation Modal -->
+    <div id="confirmModalBackdrop" class="modal-backdrop" hidden></div>
+    <div id="confirmModal" class="confirm-modal card glass-panel" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+      <span class="eyebrow danger-eyebrow">CONFIRM DELETION</span>
+      <h2 id="confirmTitle">Delete item?</h2>
+      <p id="confirmMessage" class="muted">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" class="ghost-btn" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="danger-btn" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

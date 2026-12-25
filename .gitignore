@@ -1,0 +1,61 @@
+.env
+.env.*
+!.env.example
+.firebase/
+.firebaserc
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+# Backup folders
+backup_*/
+**/backup_*/
+
+# Backup and temporary files
+*.bak
+*.zip
+*.log
+
+# Local assistant configuration
+.continue/
+
+# Firebase local files
+.firebase/
+.firebaserc
+
+# Dependencies and build files
+node_modules/
+dist/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+firebase-debug.log
+**/firebase-debug.log
+
+# Ignore duplicate application files in project root
+/academics.js
+/app.js
+/icon.svg
+/index.html
+/manifest.json
+/planning.js
+/styles.css
+/sw.js
+
+# Ignore duplicate files inside public
+/public/.env.example
+/public/.gitignore
+/public/README.md
+/public/SECURITY_AUDIT.md
+/public/firebase.json
+/public/firestore.rules
+
+.env.example
+
+!.env.example
